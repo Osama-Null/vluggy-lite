@@ -1,0 +1,7 @@
+# Heavy dependencies - rarely change (cached layer)
+# DO NOT MODIFY unless you want to re-download ~3GB
+torch
+sentence-transformers
+scikit-learn
+scipy
+numpy

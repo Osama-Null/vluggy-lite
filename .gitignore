@@ -1,0 +1,28 @@
+# Environment
+.env
+*.env.local
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+mcp-shim/.venv/
+**/*.pyc
+
+# Volumes (user data)
+volumes/artifacts/*
+volumes/logs/*
+volumes/files/*
+volumes/libpostal/*
+volumes/amass/*
+!volumes/*/.gitkeep
+
+# Generated configs
+claude_desktop_config.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

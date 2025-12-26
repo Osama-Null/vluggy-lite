@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "mcp-toolkit-gateway": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-v",
+        "//var/run/docker.sock:/var/run/docker.sock",
+        "-v",
+        "C:\\Users\\<username>\\.docker\\mcp:/mcp",
+        "docker/mcp-gateway",
+        "--catalog=/mcp/catalogs/docker-mcp.yaml",
+        "--catalog=/mcp/catalogs/mycustomcatalog.yaml",
+        "--config=/mcp/config.yaml",
+        "--registry=/mcp/registry.yaml",
+        "--tools-config=/mcp/tools.yaml",
+        "--transport=stdio"
+      ]
+    },
+    "MCP_DOCKER": {
+      "command": "docker",
+      "args": ["mcp", "gateway", "run"],
+      "env": {
+        "LOCALAPPDATA": "C:\\Users\\<username>\\AppData\\Local",
+        "ProgramData": "C:\\ProgramData",
+        "ProgramFiles": "C:\\Program Files"
+      }
+    },
+    "vluggy-lite-mcp": {
+      "command": "C:\\Users\\<username>\\vluggy-lite\\mcp-shim\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\Users\\<username>\\vluggy-lite\\mcp-shim\\server.py"],
+      "env": {
+        "VLUGGY_LITE_HTTP_URL": "http://localhost:5001",
+        "VLUGGY_LITE_PLANNER_URL": "http://localhost:5101",
+        "VLUGGY_LITE_API_KEY": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "VLUGGY_LITE_VOLUME_DIR": "C:\\Users\\<username>\\vluggy-lite\\volumes\\files"
+      }
+    }
+  }
+}

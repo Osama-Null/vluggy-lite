@@ -1,0 +1,35 @@
+version: 1
+default_policy:
+  timeout_sec: 1800 # 30 min for long scans; adjust as you like
+  environment:
+    LC_ALL: C
+
+tools:
+  - { name: nmap, path: /usr/bin/nmap, arg_policy: free }
+  - { name: masscan, path: /usr/bin/masscan, arg_policy: free }
+  - { name: whatweb, path: /usr/bin/whatweb, arg_policy: free }
+  - { name: gobuster, path: /usr/bin/gobuster, arg_policy: free }
+  - { name: feroxbuster, path: /usr/bin/feroxbuster, arg_policy: free }
+  - { name: ffuf, path: /usr/bin/ffuf, arg_policy: free }
+  - { name: dirsearch, path: /usr/bin/dirsearch, arg_policy: free }
+  - { name: sqlmap, path: /usr/bin/sqlmap, arg_policy: free }
+  - { name: nikto, path: /usr/bin/nikto, arg_policy: free }
+  - { name: amass, path: /usr/bin/amass, arg_policy: free }
+  - { name: wfuzz, path: /usr/bin/wfuzz, arg_policy: free }
+  - { name: tshark, path: /usr/bin/tshark, arg_policy: free }
+  - { name: tcpdump, path: /usr/bin/tcpdump, arg_policy: free }
+  - { name: hashid, path: /usr/bin/hashid, arg_policy: free }
+  - { name: hashcat, path: /usr/bin/hashcat, arg_policy: free }
+  - { name: john, path: /usr/sbin/john, arg_policy: free }
+  - { name: hydra, path: /usr/bin/hydra, arg_policy: free }
+  - { name: impacket, path: /usr/bin/impacket-ntlmrelayx, arg_policy: free }
+  - { name: crackmapexec, path: /usr/bin/crackmapexec, arg_policy: free }
+  - { name: msfconsole, path: /usr/bin/msfconsole, arg_policy: free }
+  - { name: pspy, path: /opt/tools/pspy64, arg_policy: free }
+  - { name: linpeas, path: /opt/tools/peass/linpeas.sh, arg_policy: free }
+
+denylist:
+  - rm
+  - mkfs.*
+  - dd
+  - :(){:|:&};: # fork-bomb style patterns (defensive)

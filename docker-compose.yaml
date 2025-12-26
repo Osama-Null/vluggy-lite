@@ -1,0 +1,97 @@
+services:
+  vluggy-lite-kali:
+    build: ./kali-mcp
+    container_name: vluggy-lite-kali
+    tty: true
+    user: "0:0"
+    ports:
+      - "8766:8765"
+    volumes:
+      - ./volumes/artifacts:/opt/mcp-kali/artifacts
+      - ./volumes/logs:/opt/mcp-kali/logs
+      - ./volumes/libpostal:/var/lib/libpostal
+      - ./volumes/amass:/root/.config/amass
+      - ./volumes/files:/opt/mcp-kali
+    environment:
+      - DEBIAN_FRONTEND=noninteractive
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+      - 1.1.1.1
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - seccomp:unconfined
+    networks: [vluggy_lite_net]
+    healthcheck:
+      test: ["CMD", "which", "nmap"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  vluggy-lite-planner:
+    build: ./planner-api
+    image: vluggy-lite-planner:latest
+    container_name: vluggy-lite-planner
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+    ports:
+      - "5101:5100"
+    networks: [vluggy_lite_net]
+
+  vluggy-lite-dcipher:
+    build: ./dcipher
+    container_name: vluggy-lite-dcipher
+    ports:
+      - "5601:5600"
+    networks: [vluggy_lite_net]
+
+  vluggy-lite-http:
+    build: ./mcp-http
+    container_name: vluggy-lite-http
+    depends_on:
+      vluggy-lite-planner:
+        condition: service_started
+      vluggy-lite-kali:
+        condition: service_healthy
+      vluggy-lite-dcipher:
+        condition: service_started
+    ports:
+      - "${VLUGGY_LITE_HTTP_PORT:-5001}:5000"
+    environment:
+      - MCP_API_KEY=${VLUGGY_LITE_API_KEY}
+      - KALI_HOST=vluggy-lite-kali
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - VLUGGY_ALLOW_ALL=1
+      - VLUGGY_EAGER_DISCOVER=1
+      - DCIPHER_URL=http://vluggy-lite-dcipher:5600
+      - PLANNER_URL=http://vluggy-lite-planner:5100
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+    volumes:
+      - ./volumes/artifacts:/opt/mcp-kali/artifacts
+      - ./volumes/logs:/opt/mcp-kali/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./volumes/files:/opt/mcp-kali
+      - ./ingestor/app:/opt/ingestor/app:ro  # Share brain modules
+    networks: [vluggy_lite_net]
+
+  vluggy-lite-ingestor:
+    build: ./ingestor
+    container_name: vluggy-lite-ingestor
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_SERVICE_KEY}  # Use service_role for writes
+      - SUPABASE_TABLE=ctf_knowledge
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+    volumes:
+      - ./volumes/logs:/opt/mcp-kali/logs
+    depends_on: [vluggy-lite-planner]
+    networks: [vluggy_lite_net]
+    profiles: ["ingest"]  # Only run when explicitly requested
+
+networks:
+  vluggy_lite_net:
+    driver: bridge

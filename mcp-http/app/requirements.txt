@@ -1,0 +1,10 @@
+# Light dependencies - can change without re-downloading heavy packages
+fastapi
+uvicorn
+pydantic
+pyyaml
+python-multipart
+httpx
+requests
+beautifulsoup4
+lxml
